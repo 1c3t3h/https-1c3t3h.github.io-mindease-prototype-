@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MindEase — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF5F1;
+    --surface:#FFFFFF;
+    --ink:#20302C;
+    --muted:#6C8079;
+    --teal:#3F7A6B;
+    --teal-dark:#294D43;
+    --teal-tint:#DCEEE7;
+    --blue:#5E85A6;
+    --blue-tint:#E4ECF3;
+    --coral:#E19A6E;
+    --coral-tint:#FBEADC;
+    --line:#DCE7E1;
+    --frost: rgba(255,255,255,0.55);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, #E3F0E9 0%, transparent 45%),
+      radial-gradient(circle at 90% 85%, #E1EBF2 0%, transparent 40%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:48px 24px;
+  }
+  .stage{
+    display:flex;
+    gap:56px;
+    align-items:flex-start;
+    max-width:1180px;
+    width:100%;
+  }
+
+  /* ---------- Side rail ---------- */
+  .rail{
+    width:270px;
+    flex-shrink:0;
+    padding-top:8px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .brand-mark{
+    width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(135deg, var(--teal), var(--teal-dark));
+    display:flex; align-items:center; justify-content:center;
+  }
+  .brand-mark svg{width:18px;height:18px;}
+  .brand-name{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:-0.01em;
+  }
+  .brand-tag{
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:36px;
+    line-height:1.5;
+  }
+  .rail-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.09em;
+    color:var(--muted);
+    margin-bottom:12px;
+    font-weight:600;
+  }
+  .nav-list{list-style:none; display:flex; flex-direction:column; gap:4px; margin-bottom:32px;}
+  .nav-btn{
+    display:flex; align-items:center; gap:11px;
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    padding:10px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--muted);
+    transition:background .15s ease, color .15s ease;
+  }
+  .nav-btn:hover{background:var(--surface);}
+  .nav-btn.active{
+    background:var(--surface);
+    color:var(--ink);
+    font-weight:600;
+    box-shadow:0 1px 0 rgba(63,122,107,0.08), 0 4px 14px -8px rgba(41,77,67,.35);
+  }
+  .nav-btn .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--line);
+    flex-shrink:0;
+  }
+  .nav-btn.active .dot{background:var(--teal);}
+  .rail-note{
+    font-size:12.5px;
+    color:var(--muted);
+    line-height:1.6;
+    padding:14px 14px;
+    background:var(--surface);
+    border-radius:12px;
+    border:1px solid var(--line);
+  }
+  .rail-note b{color:var(--ink);}
+
+  /* ---------- Phone ---------- */
+  .phone-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+  .phone{
+    width:375px;
+    height:790px;
+    background:var(--surface);
+    border-radius:44px;
+    box-shadow:0 2px 4px rgba(41,77,67,.08), 0 30px 60px -20px rgba(41,77,67,.35);
+    border:10px solid #1C2925;
+    position:relative;
+    overflow:hidden;
+  }
+  .notch{
+    position:absolute;
+    top:10px; left:50%; transform:translateX(-50%);
+    width:120px; height:22px;
+    background:#1C2925;
+    border-radius:14px;
+    z-index:50;
+  }
+  .screen{
+    display:none;
+    flex-direction:column;
+    height:100%;
+    width:100%;
+    animation:fade .25s ease;
+  }
+  .screen.active{display:flex;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:translateY(0)}}
+
+  .statusbar{
+    height:46px; flex-shrink:0;
+    display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 24px 6px;
+    font-size:12px; font-weight:600; color:var(--ink);
+  }
+  .screen-body{ flex:1; overflow-y:auto; }
+  .screen-body::-webkit-scrollbar{display:none;}
+
+  /* ---------- shared bits ---------- */
+  .app-bar{
+    padding:6px 22px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .app-bar-title{font-family:'Fraunces',serif; font-weight:600; font-size:19px;}
+  .icon-btn{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--teal-tint);
+    border:none; display:flex; align-items:center; justify-content:center;
+    color:var(--teal-dark); cursor:pointer;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 11px; border-radius:99px;
+    font-size:11.5px; font-weight:600;
+  }
+  .pill.teal{background:var(--teal-tint); color:var(--teal-dark);}
+  .pill.blue{background:var(--blue-tint); color:#33526B;}
+  .pill.coral{background:var(--coral-tint); color:#9B5A2E;}
+
+  .tabbar{
+    height:74px; flex-shrink:0;
+    border-top:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-around;
+    background:var(--surface);
+    padding-bottom:14px;
+  }
+  .tab{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:none; border:none; color:var(--muted); font-size:10.5px;
+    font-family:'Inter',sans-serif; cursor:pointer; font-weight:600;
+  }
+  .tab.active{color:var(--teal-dark);}
+  .tab svg{width:20px;height:20px;}
+
+  /* ---------- Screen 1: Login ---------- */
+  #s-login .screen-body{
+    background:linear-gradient(180deg, #F3F9F6 0%, #FFFFFF 55%);
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:0 30px 40px;
+  }
+  .login-hero{ margin-top:50px; }
+  .login-mark{
+    width:56px;height:56px;border-radius:16px;
+    background:linear-gradient(135deg, var(--teal), var(--teal-dark));
+    display:flex;align-items:center;justify-content:center; margin-bottom:26px;
+  }
+  .login-hero h1{
+    font-family:'Fraunces',serif; font-weight:500; font-style:italic;
+    font-size:30px; line-height:1.2; color:var(--teal-dark); margin-bottom:14px;
+  }
+  .login-hero p{ font-size:14.5px; color:var(--muted); line-height:1.6; max-width:270px;}
+  .login-form{display:flex; flex-direction:column; gap:12px;}
+  .field{
+    border:1px solid var(--line); border-radius:12px; padding:13px 15px;
+    font-size:14px; color:var(--ink); background:#fff;
+  }
+  .field span{display:block; font-size:11px; color:var(--muted); margin-bottom:3px; font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
+  .btn{
+    border:none; border-radius:12px; padding:14px; font-weight:700; font-size:14.5px;
+    cursor:pointer; font-family:'Inter',sans-serif; text-align:center;
+  }
+  .btn-primary{background:var(--teal-dark); color:#fff;}
+  .btn-ghost{background:transparent; color:var(--teal-dark); font-weight:600;}
+  .login-sso{
+    display:flex; align-items:center; gap:10px; margin-top:2px;
+  }
+  .login-sso .line{flex:1; height:1px; background:var(--line);}
+  .login-sso span{font-size:11px; color:var(--muted);}
+  .confidential-note{
+    display:flex; gap:8px; align-items:flex-start;
+    background:var(--teal-tint); border-radius:12px; padding:12px 13px;
+    font-size:12px; color:var(--teal-dark); line-height:1.5; margin-top:16px;
+  }
+
+  /* ---------- Screen 2: AI guide onboarding chat ---------- */
+  #s-onboard .screen-body{ display:flex; flex-direction:column; background:#FBFDFC;}
+  .chat-thread{ flex:1; padding:14px 18px; display:flex; flex-direction:column; gap:14px; overflow-y:auto;}
+  .msg{ max-width:82%; font-size:13.6px; line-height:1.5; padding:11px 14px; border-radius:16px; animation:fade .3s ease;}
+  .msg.bot{ background:var(--teal-tint); color:var(--teal-dark); border-bottom-left-radius:4px; align-self:flex-start; display:flex; gap:8px;}
+  .msg.bot .avatar{
+    width:24px;height:24px;border-radius:50%; background:var(--teal-dark); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; margin-top:1px;
+  }
+  .msg.user{ background:var(--teal-dark); color:#fff; border-bottom-right-radius:4px; align-self:flex-end;}
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; padding:4px 18px 14px;}
+  .chip{
+    border:1px solid var(--teal); color:var(--teal-dark); background:#fff;
+    border-radius:99px; padding:9px 14px; font-size:12.5px; font-weight:600; cursor:pointer;
+  }
+  .chip:hover{background:var(--teal-tint);}
+
+  /* ---------- Screen 3: Home ---------- */
+  #s-home .screen-body{ background:#FBFDFC; padding:0 20px 20px;}
+  .greeting{ padding:4px 2px 18px;}
+  .greeting .hi{ font-size:12.5px; color:var(--muted); font-weight:600;}
+  .greeting h2{ font-family:'Fraunces',serif; font-weight:500; font-size:22px; margin-top:2px;}
+  .buddy-card{
+    background:linear-gradient(160deg, var(--teal-dark), #1F473C);
+    border-radius:22px; padding:22px; color:#fff; position:relative; overflow:hidden; margin-bottom:16px;
+  }
+  .buddy-card::after{
+    content:''; position:absolute; width:220px; height:220px; border-radius:50%;
+    background:rgba(255,255,255,0.06); top:-90px; right:-70px;
+  }
+  .buddy-card .label{ font-size:11px; text-transform:uppercase; letter-spacing:.09em; opacity:.75; font-weight:700; margin-bottom:10px;}
+  .buddy-card h3{ font-family:'Fraunces',serif; font-weight:500; font-size:19px; margin-bottom:8px; max-width:230px;}
+  .buddy-card p{ font-size:12.5px; opacity:.85; line-height:1.5; max-width:250px; margin-bottom:16px;}
+  .buddy-card .go{
+    display:inline-flex; align-items:center; gap:6px; background:#fff; color:var(--teal-dark);
+    border-radius:99px; padding:9px 15px; font-size:12.5px; font-weight:700; cursor:pointer; border:none;
+  }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;}
+  .mini-card{
+    background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px; cursor:pointer;
+  }
+  .mini-card .ic{
+    width:34px;height:34px;border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:12px;
+  }
+  .mini-card h4{ font-size:13.5px; font-weight:700; margin-bottom:3px;}
+  .mini-card p{ font-size:11.5px; color:var(--muted); line-height:1.4;}
+  .streak-card{
+    background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 18px;
+    display:flex; align-items:center; justify-content:space-between; cursor:pointer;
+  }
+  .streak-card .t{font-size:13px; font-weight:700;}
+  .streak-card .s{font-size:11.5px; color:var(--muted); margin-top:2px;}
+
+  /* ---------- Screen 4: Buddy chat (signature) ---------- */
+  #s-buddy .screen-body{ display:flex; flex-direction:column; background:#FBFDFC;}
+  .buddy-head{
+    padding:14px 20px 16px; text-align:center; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, var(--teal-tint), #FBFDFC);
+  }
+  .frost-avatar{
+    width:64px;height:64px;border-radius:50%; margin:0 auto 10px;
+    position:relative; overflow:hidden;
+    background:linear-gradient(135deg,#9DBFB2,#6E9C8B);
+  }
+  .frost-avatar .frost{
+    position:absolute; inset:0;
+    backdrop-filter:blur(6px);
+    background:var(--frost);
+  }
+  .frost-avatar svg{ position:absolute; inset:0; margin:auto; width:28px; height:28px; color:#fff;}
+  .buddy-head h3{font-family:'Fraunces',serif; font-weight:600; font-size:16px;}
+  .buddy-head .sub{font-size:12px; color:var(--muted); margin-top:2px;}
+  .trust-bar{
+    margin:14px auto 0; width:210px; height:6px; border-radius:99px; background:var(--line); overflow:hidden;
+  }
+  .trust-bar .fill{ width:41%; height:100%; background:var(--teal); border-radius:99px;}
+  .trust-caption{font-size:11px; color:var(--muted); margin-top:7px;}
+  .reveal-btn{
+    margin:14px auto 0; display:block; background:#fff; border:1.5px solid var(--teal);
+    color:var(--teal-dark); font-weight:700; font-size:12px; border-radius:99px; padding:8px 16px; cursor:pointer;
+  }
+  #s-buddy .chat-thread{ padding-top:16px;}
+  .day-divider{ text-align:center; font-size:10.5px; color:var(--muted); margin:4px 0;}
+
+  /* ---------- Screen 5: Mood check-in ---------- */
+  #s-mood .screen-body{ background:#FBFDFC; padding:6px 22px 20px;}
+  .mood-prompt{ text-align:center; margin:22px 0 26px;}
+  .mood-prompt h2{ font-family:'Fraunces',serif; font-weight:500; font-size:20px; margin-bottom:6px;}
+  .mood-prompt p{ font-size:12.5px; color:var(--muted);}
+  .mood-row{ display:flex; justify-content:space-between; margin-bottom:28px;}
+  .mood-opt{
+    display:flex; flex-direction:column; align-items:center; gap:8px; background:none; border:none; cursor:pointer;
+  }
+  .mood-opt .face{
+    width:52px;height:52px;border-radius:50%; background:var(--teal-tint);
+    display:flex; align-items:center; justify-content:center; font-size:24px;
+    border:2px solid transparent; transition:.15s;
+  }
+  .mood-opt.selected .face{ border-color:var(--teal); background:#fff; transform:translateY(-3px);}
+  .mood-opt span{ font-size:11px; color:var(--muted); font-weight:600;}
+  .note-box{
+    border:1px solid var(--line); border-radius:14px; padding:14px; font-size:13px; color:var(--muted);
+    min-height:80px; margin-bottom:18px; background:#fff;
+  }
+  .week-strip{ display:flex; gap:7px; margin-bottom:22px;}
+  .week-day{ flex:1; text-align:center;}
+  .week-day .d{ font-size:10px; color:var(--muted); margin-bottom:6px;}
+  .week-day .m{ width:100%; aspect-ratio:1; border-radius:9px; background:var(--teal-tint);}
+  .week-day.today .m{ background:var(--teal); }
+
+  /* ---------- Screen 6: WFH ---------- */
+  #s-wfh .screen-body{ background:#FBFDFC; padding:6px 20px 20px;}
+  .wfh-summary{
+    background:var(--blue-tint); border-radius:16px; padding:16px; margin-bottom:18px;
+  }
+  .wfh-summary .row{ display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:8px;}
+  .wfh-summary .row:last-child{margin-bottom:0;}
+  .wfh-summary .k{color:#33526B; opacity:.75;}
+  .wfh-summary .v{font-weight:700; color:#2C4560;}
+  .cal{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px;}
+  .cal-head{ display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; margin-bottom:12px;}
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .cal-cell{
+    aspect-ratio:1; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:var(--muted); background:#F5F8F6; cursor:pointer;
+  }
+  .cal-cell.wfh{ background:var(--blue); color:#fff; font-weight:700;}
+  .cal-cell.off{ opacity:.3;}
+  .reason-box{ border:1px solid var(--line); border-radius:14px; padding:13px 14px; font-size:12.5px; color:var(--muted); background:#fff; margin-bottom:16px;}
+
+  /* ---------- Screen 7: Counselor booking ---------- */
+  #s-counsel .screen-body{ background:#FBFDFC; padding:6px 20px 20px;}
+  .counselor-card{
+    display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; cursor:pointer;
+  }
+  .counselor-card.selected{ border-color:var(--teal); box-shadow:0 0 0 1px var(--teal);}
+  .cav{ width:46px;height:46px;border-radius:50%; background:linear-gradient(135deg,#B7CFC6,#7EA294); flex-shrink:0;}
+  .counselor-card .info h4{font-size:13.5px; font-weight:700; margin-bottom:2px;}
+  .counselor-card .info p{font-size:11.5px; color:var(--muted); margin-bottom:6px;}
+  .slot-row{ display:flex; gap:6px; flex-wrap:wrap;}
+  .slot{ font-size:10.5px; border:1px solid var(--line); border-radius:8px; padding:4px 8px; color:var(--muted);}
+
+  /* ---------- Screen 8: Reminders ---------- */
+  #s-remind .screen-body{ background:#FBFDFC; padding:6px 20px 20px;}
+  .push{
+    background:#fff; border:1px solid var(--line); border-radius:16px; padding:13px 14px; display:flex; gap:11px; margin-bottom:12px;
+    box-shadow:0 6px 18px -12px rgba(41,77,67,.4);
+  }
+  .push .ic2{ width:32px;height:32px;border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+  .push h4{ font-size:12.5px; font-weight:700; margin-bottom:2px;}
+  .push p{ font-size:11.5px; color:var(--muted); line-height:1.4;}
+  .push .time{ font-size:10px; color:var(--muted); margin-left:auto; flex-shrink:0;}
+  .settings-row{
+    display:flex; justify-content:space-between; align-items:center; padding:13px 2px; border-bottom:1px solid var(--line); font-size:13px;
+  }
+  .toggle{ width:38px;height:22px;border-radius:99px; background:var(--line); position:relative; cursor:pointer; flex-shrink:0;}
+  .toggle.on{background:var(--teal);}
+  .toggle .knob{ position:absolute; top:2px; left:2px; width:18px;height:18px;border-radius:50%; background:#fff; transition:.15s;}
+  .toggle.on .knob{ left:18px;}
+
+  @media (max-width:840px){
+    .stage{flex-direction:column; align-items:center;}
+    .rail{width:375px; order:2;}
+    .phone-wrap{order:1;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- SIDE RAIL -->
+  <div class="rail">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 21C12 21 4 15.5 4 9.8C4 6.6 6.5 4.5 9.2 4.5C10.7 4.5 11.6 5.2 12 5.7C12.4 5.2 13.3 4.5 14.8 4.5C17.5 4.5 20 6.6 20 9.8C20 15.5 12 21 12 21Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="brand-name">MindEase</div>
+    </div>
+    <div class="brand-tag">A confidential place to check in with yourself, a buddy, and support at work.</div>
+
+    <div class="rail-label">Prototype screens</div>
+    <ul class="nav-list" id="navList">
+      <li><button class="nav-btn" data-target="s-login"><span class="dot"></span>Log in</button></li>
+      <li><button class="nav-btn" data-target="s-onboard"><span class="dot"></span>AI guide onboarding</button></li>
+      <li><button class="nav-btn" data-target="s-home"><span class="dot"></span>Home</button></li>
+      <li><button class="nav-btn" data-target="s-buddy"><span class="dot"></span>Anonymous buddy chat</button></li>
+      <li><button class="nav-btn" data-target="s-mood"><span class="dot"></span>Mood check-in</button></li>
+      <li><button class="nav-btn" data-target="s-wfh"><span class="dot"></span>WFH arrangement</button></li>
+      <li><button class="nav-btn" data-target="s-counsel"><span class="dot"></span>Counsellor booking</button></li>
+      <li><button class="nav-btn" data-target="s-remind"><span class="dot"></span>Reminders</button></li>
+    </ul>
+
+    <div class="rail-note">
+      <b>Prototype note —</b> this walks through the journey map: mass-email invite → HR onboarding → download → first use with the AI guide → ongoing use. Click any screen on the left, or use the tab bar inside the phone.
+    </div>
+  </div>
+
+  <!-- PHONE -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="notch"></div>
+
+      <!-- 1. LOGIN -->
+      <div class="screen active" id="s-login">
+        <div class="statusbar"><span>9:41</span><span>●●●●&nbsp; 5G&nbsp; 100%</span></div>
+        <div class="screen-body">
+          <div class="login-hero">
+            <div class="login-mark">
+              <svg viewBox="0 0 24 24" fill="none" width="26" height="26"><path d="M12 21C12 21 4 15.5 4 9.8C4 6.6 6.5 4.5 9.2 4.5C10.7 4.5 11.6 5.2 12 5.7C12.4 5.2 13.3 4.5 14.8 4.5C17.5 4.5 20 6.6 20 9.8C20 15.5 12 21 12 21Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            </div>
+            <h1>You don't have to carry it alone.</h1>
+            <p>MindEase is your company's private space for support — from a peer buddy, an AI guide, or a counsellor.</p>
+          </div>
+          <div>
+            <div class="login-form">
+              <div class="field"><span>Work email</span>you@company.com</div>
+              <div class="field"><span>Password</span>••••••••••</div>
+              <button class="btn btn-primary" onclick="go('s-onboard')">Log in with company account</button>
+              <div class="login-sso"><div class="line"></div><span>invited via HR email</span><div class="line"></div></div>
+              <button class="btn btn-ghost" onclick="go('s-onboard')">I have a QR invite code</button>
+            </div>
+            <div class="confidential-note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:1px"><path d="M12 2L4 5V11C4 16 7.5 20.5 12 22C16.5 20.5 20 16 20 11V5L12 2Z" stroke="#294D43" stroke-width="1.6"/></svg>
+              Everything here is confidential. HR and your manager never see individual chats or bookings.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ONBOARDING -->
+      <div class="screen" id="s-onboard">
+        <div class="statusbar"><span>9:41</span><span>●●●●&nbsp; 5G&nbsp; 100%</span></div>
+        <div class="app-bar"><span class="app-bar-title">Guide</span><span class="pill teal">AI guide</span></div>
+        <div class="screen-body">
+          <div class="chat-thread" id="onboardThread">
+            <div class="msg bot"><div class="avatar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 21C12 21 4 15.5 4 9.8C4 6.6 6.5 4.5 9.2 4.5C10.7 4.5 11.6 5.2 12 5.7C12.4 5.2 13.3 4.5 14.8 4.5C17.5 4.5 20 6.6 20 9.8C20 15.5 12 21 12 21Z" stroke="white" stroke-width="1.8"/></svg></div>
+              <div>Hi, I'm your MindEase guide 👋 Welcome — glad you're here. Want the 30-second tour?</div>
+            </div>
+          </div>
+          <div class="chip-row" id="onboardChips">
+            <button class="chip" onclick="onboardStep(1)">Yes, show me around</button>
+            <button class="chip" onclick="onboardStep(1)">Skip to the app</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. HOME -->
+      <div class="screen" id="s-home">
+        <div class="statusbar"><span>9:41</span><span>●●●●&nbsp; 5G&nbsp; 100%</span></div>
+        <div class="screen-body">
+          <div class="greeting">
+            <div class="hi">Good afternoon</div>
+            <h2>How's today treating you?</h2>
+          </div>
+
+          <div class="buddy-card" onclick="go('s-buddy')">
+            <div class="label">Your buddy</div>
+            <h3>Someone's listening — and no one knows who either of you are, yet.</h3>
+            <p>Day 41 of 90. Chat freely — you can choose to reveal identities together once your 3 months are up.</p>
+            <button class="go">Open chat →</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="mini-card" onclick="go('s-mood')">
+              <div class="ic" style="background:var(--teal-tint)">🙂</div>
+              <h4>Mood check-in</h4>
+              <p>Log how you're feeling today</p>
+            </div>
+            <div class="mini-card" onclick="go('s-wfh')">
+              <div class="ic" style="background:var(--blue-tint)">🏠</div>
+              <h4>WFH arrangement</h4>
+              <p>Request flexible days</p>
+            </div>
+          </div>
+
+          <div class="mini-card" style="margin-bottom:16px" onclick="go('s-counsel')">
+            <div class="ic" style="background:var(--coral-tint)">🗓️</div>
+            <h4>Talk to a counsellor</h4>
+            <p>Book a private 1:1 session, in-person or video</p>
+          </div>
+
+          <div class="streak-card" onclick="go('s-remind')">
+            <div>
+              <div class="t">3-day check-in streak 🔥</div>
+              <div class="s">Next reminder tomorrow, 5:00pm</div>
+            </div>
+            <span style="color:var(--muted)">→</span>
+          </div>
+        </div>
+        <div class="tabbar">
+          <button class="tab active" onclick="go('s-home')">🏡<br>Home</button>
+          <button class="tab" onclick="go('s-buddy')">💬<br>Buddy</button>
+          <button class="tab" onclick="go('s-mood')">🙂<br>Mood</button>
+          <button class="tab" onclick="go('s-remind')">🔔<br>Alerts</button>
+        </div>
+      </div>
+
+      <!-- 4. BUDDY CHAT -->
+      <div class="screen" id="s-buddy">
+        <div class="statusbar"><span>9:41</span><span>●●●●&nbsp; 5G&nbsp; 100%</span></div>
+        <div class="screen-body">
+          <div class="buddy-head">
+            <div class="frost-avatar">
+              <div class="frost"></div>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c0-4 3.6-6 8-6s8 2 8 6" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Buddy #214</h3>
+            <div class="sub">Identity hidden until you both agree to reveal</div>
+            <div class="trust-bar"><div class="fill"></div></div>
+            <div class="trust-caption">Day 41 of 90 · reveal opens in 49 days</div>
+            <button class="reveal-btn" onclick="revealPulse()">Request reveal</button>
+          </div>
+          <div class="chat-thread">
+            <div class="day-divider">Today</div>
+            <div class="msg bot" style="background:var(--teal-tint); color:var(--teal-dark)">Honestly this week's been rough, back-to-back deadlines and I haven't slept much.</div>
+            <div class="msg user">Ugh I feel that. Have you told your lead, or are you just pushing through?</div>
+            <div class="msg bot" style="background:var(--teal-tint); color:var(--teal-dark)">Pushing through mostly. Might actually look at the WFH days on here, could help.</div>
+            <div class="msg user">Do it, I used mine last week and it genuinely helped me reset.</div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <button class="tab" onclick="go('s-home')">🏡<br>Home</button>
+          <button class="tab active" onclick="go('s-buddy')">💬<br>Buddy</button>
+          <button class="tab" onclick="go('s-mood')">🙂<br>Mood</button>
+          <button class="tab" onclick="go('s-remind')">🔔<br>Alerts</button>
+        </div>
+      </div>
+
+      <!-- 5. MOOD -->
+      <div class="screen" id="s-mood">
+        <div class="statusbar"><span>9:41</span><span>●●●●&nbsp; 5G&nbsp; 100%</span></div>
+        <div class="app-bar"><span class="app-bar-title">Check-in</span></div>
+        <div class="screen-body">
+          <div class="mood-prompt">
+            <h2>How are you, right now?</h2>
+            <p>Tuesday, 3 February — takes 20 seconds</p>
+          </div>
+          <div class="mood-row" id="moodRow">
+            <button class="mood-opt" data-m="0"><div class="face">😞</div><span>Low</span></button>
+            <button class="mood-opt" data-m="1"><div class="face">😕</div><span>Meh</span></button>
+            <button class="mood-opt selected" data-m="2"><div class="face">🙂</div><span>Okay</span></button>
+            <button class="mood-opt" data-m="3"><div class="face">😄</div><span>Good</span></button>
+            <button class="mood-opt" data-m="4"><div class="face">🤩</div><span>Great</span></button>
+          </div>
+          <div class="note-box">Add a note (optional) — what's contributing to this?</div>
+          <button class="btn btn-primary" style="margin-bottom:20px" onclick="go('s-home')">Save check-in</button>
+          <div class="rail-label" style="margin-bottom:10px">This week</div>
+          <div class="week-strip">
+            <div class="week-day"><div class="d">M</div><div class="m" style="background:var(--teal)"></div></div>
+            <div class="week-day"><div class="d">T</div><div class="m" style="background:var(--teal);opacity:.5"></div></div>
+            <div class="week-day today"><div class="d">W</div><div class="m"></div></div>
+            <div class="week-day"><div class="d">T</div><div class="m"></div></div>
+            <div class="week-day"><div class="d">F</div><div class="m"></div></div>
+            <div class="week-day"><div class="d">S</div><div class="m"></div></div>
+            <div class="week-day"><div class="d">S</div><div class="m"></div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <button class="tab" onclick="go('s-home')">🏡<br>Home</button>
+          <button class="tab" onclick="go('s-buddy')">💬<br>Buddy</button>
+          <button class="tab active" onclick="go('s-mood')">🙂<br>Mood</button>
+          <button class="tab" onclick="go('s-remind')">🔔<br>Alerts</button>
+        </div>
+      </div>
+
+      <!-- 6. WFH -->
+      <div class="screen" id="s-wfh">
+        <div class="statusbar"><span>9:41</span><span>●●●●&nbsp; 5G&nbsp; 100%</span></div>
+        <div class="app-bar"><span class="app-bar-title">Flexible work</span><button class="icon-btn" onclick="go('s-home')">✕</button></div>
+        <div class="screen-body">
+          <div class="wfh-summary">
+            <div class="row"><span class="k">Days used this month</span><span class="v">2 of 8</span></div>
+            <div class="row"><span class="k">Manager approval</span><span class="v">Not required</span></div>
+          </div>
+          <div class="cal">
+            <div class="cal-head"><span>‹</span><span>February</span><span>›</span></div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+          <div class="rail-label" style="margin-bottom:8px">Reason (private, optional)</div>
+          <div class="reason-box">Focus time / doctor's visit / just need a quieter day — totally up to you.</div>
+          <button class="btn btn-primary" style="background:var(--blue)" onclick="go('s-home')">Confirm WFH days</button>
+        </div>
+      </div>
+
+      <!-- 7. COUNSELLOR -->
+      <div class="screen" id="s-counsel">
+        <div class="statusbar"><span>9:41</span><span>●●●●&nbsp; 5G&nbsp; 100%</span></div>
+        <div class="app-bar"><span class="app-bar-title">Book a session</span><button class="icon-btn" onclick="go('s-home')">✕</button></div>
+        <div class="screen-body">
+          <div class="counselor-card selected">
+            <div class="cav"></div>
+            <div class="info">
+              <h4>Dr. Mei Lin, Counsellor</h4>
+              <p>Stress · burnout · anxiety · video or in-person</p>
+              <div class="slot-row"><span class="slot">Wed 2pm</span><span class="slot">Wed 4pm</span><span class="slot">Fri 10am</span></div>
+            </div>
+          </div>
+          <div class="counselor-card">
+            <div class="cav" style="background:linear-gradient(135deg,#CDE0F0,#8FB3D6)"></div>
+            <div class="info">
+              <h4>Aiden Ng, Counsellor</h4>
+              <p>Work-life balance · relationships</p>
+              <div class="slot-row"><span class="slot">Thu 11am</span><span class="slot">Fri 3pm</span></div>
+            </div>
+          </div>
+          <div class="confidential-note" style="margin-top:6px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:1px"><path d="M12 2L4 5V11C4 16 7.5 20.5 12 22C16.5 20.5 20 16 20 11V5L12 2Z" stroke="#294D43" stroke-width="1.6"/></svg>
+            Bookings never appear on your HR record. Only you and the counsellor can see this.
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px" onclick="go('s-home')">Confirm Wed, 2:00pm</button>
+        </div>
+      </div>
+
+      <!-- 8. REMINDERS -->
+      <div class="screen" id="s-remind">
+        <div class="statusbar"><span>9:41</span><span>●●●●&nbsp; 5G&nbsp; 100%</span></div>
+        <div class="app-bar"><span class="app-bar-title">Reminders</span></div>
+        <div class="screen-body">
+          <div class="push">
+            <div class="ic2" style="background:var(--teal-tint)">🙂</div>
+            <div><h4>Time for a check-in</h4><p>You haven't logged your mood today — 20 seconds is all it takes.</p></div>
+            <div class="time">5:00pm</div>
+          </div>
+          <div class="push">
+            <div class="ic2" style="background:var(--coral-tint)">💬</div>
+            <div><h4>Buddy #214 sent a message</h4><p>"Do it, I used mine last week and it..."</p></div>
+            <div class="time">1:12pm</div>
+          </div>
+          <div class="push">
+            <div class="ic2" style="background:var(--blue-tint)">🗓️</div>
+            <div><h4>Session tomorrow, 2:00pm</h4><p>Your session with Dr. Mei Lin is confirmed.</p></div>
+            <div class="time">Mon</div>
+          </div>
+
+          <div class="rail-label" style="margin:18px 0 4px">Notification settings</div>
+          <div class="settings-row"><span>Daily check-in reminder</span><div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+          <div class="settings-row"><span>Buddy messages</span><div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+          <div class="settings-row"><span>Booking reminders</span><div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+        </div>
+        <div class="tabbar">
+          <button class="tab" onclick="go('s-home')">🏡<br>Home</button>
+          <button class="tab" onclick="go('s-buddy')">💬<br>Buddy</button>
+          <button class="tab" onclick="go('s-mood')">🙂<br>Mood</button>
+          <button class="tab active" onclick="go('s-remind')">🔔<br>Alerts</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.target===id));
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.target)));
+document.getElementById('navList').firstElementChild.querySelector('.nav-btn').classList.add('active');
+
+// mood selection
+document.querySelectorAll('.mood-opt').forEach(o=>{
+  o.addEventListener('click', ()=>{
+    document.querySelectorAll('.mood-opt').forEach(x=>x.classList.remove('selected'));
+    o.classList.add('selected');
+  });
+});
+
+// onboarding scripted chat
+const onboardScript = [
+  {bot:"Great! Your Buddy is the heart of MindEase — an anonymous peer, matched just for you, to talk to for 3 months.", chips:["What happens after 3 months?"]},
+  {bot:"After 3 months, you can both choose to reveal who you are — only if you BOTH agree. If not, no worries, you're simply matched with someone new.", chips:["Got it, what else can I do here?"]},
+  {bot:"You can log a quick daily mood check-in, request flexible WFH days, or book a private session with a counsellor — all confidential, none of it visible to HR or your manager.", chips:["Take me to the app →"]}
+];
+let onboardIdx = 0;
+function onboardStep(){
+  const thread = document.getElementById('onboardThread');
+  const userChip = event.target.textContent;
+  const userMsg = document.createElement('div');
+  userMsg.className='msg user'; userMsg.textContent = userChip;
+  thread.appendChild(userMsg);
+
+  if(onboardIdx < onboardScript.length){
+    const step = onboardScript[onboardIdx];
+    setTimeout(()=>{
+      const bot = document.createElement('div');
+      bot.className='msg bot';
+      bot.innerHTML = '<div class="avatar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 21C12 21 4 15.5 4 9.8C4 6.6 6.5 4.5 9.2 4.5C10.7 4.5 11.6 5.2 12 5.7C12.4 5.2 13.3 4.5 14.8 4.5C17.5 4.5 20 6.6 20 9.8C20 15.5 12 21 12 21Z" stroke="white" stroke-width="1.8"/></svg></div><div>'+step.bot+'</div>';
+      thread.appendChild(bot);
+      thread.scrollTop = thread.scrollHeight;
+      const chipRow = document.getElementById('onboardChips');
+      chipRow.innerHTML = '';
+      step.chips.forEach(c=>{
+        const btn = document.createElement('button');
+        btn.className='chip';
+        btn.textContent=c;
+        btn.onclick = (onboardIdx === onboardScript.length-1) ? ()=>go('s-home') : onboardStep;
+        chipRow.appendChild(btn);
+      });
+      onboardIdx++;
+    }, 350);
+  }
+  document.getElementById('onboardChips').innerHTML = '';
+  thread.scrollTop = thread.scrollHeight;
+}
+
+// reveal pulse feedback
+function revealPulse(){
+  const cap = document.querySelector('.trust-caption');
+  const original = cap.textContent;
+  cap.textContent = "Reveal requested — waiting on Buddy #214 to agree too";
+  cap.style.color = 'var(--teal-dark)';
+  setTimeout(()=>{ cap.textContent = original; cap.style.color=''; }, 2600);
+}
+
+// build a simple Feb calendar with a couple of WFH days marked
+(function buildCal(){
+  const grid = document.getElementById('calGrid');
+  const days = ['S','M','T','W','T','F','S'];
+  days.forEach(d=>{
+    const el = document.createElement('div');
+    el.className='cal-cell off';
+    el.textContent = d;
+    el.style.fontWeight='700'; el.style.color='var(--muted)'; el.style.background='transparent';
+    grid.appendChild(el);
+  });
+  const startOffset = 3; // Feb 1 falls on Wed for this mock
+  const wfhDays = [6, 18];
+  const today = 3;
+  for(let i=1;i<=28;i++){
+    const el = document.createElement('div');
+    el.textContent = i;
+    el.className = 'cal-cell' + (wfhDays.includes(i) ? ' wfh' : '');
+    if(i===today){ el.style.boxShadow = '0 0 0 1.5px var(--teal) inset'; el.style.fontWeight='800'; }
+    el.onclick = ()=> el.classList.toggle('wfh');
+    grid.appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>
